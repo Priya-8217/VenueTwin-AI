@@ -1,7 +1,7 @@
 # VenueTwin AI 2.0
 ## Developed By
 **Team Name:** Aarana
-
+developed for Scalar x Wipr Flow Hackthon 2026
 **Project:** VenueTwin AI
 
 ## Visualize. Organize. Experience.

@@ -1,0 +1,1782 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VenueTwin AI 2.0</title>
+
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+
+:root{
+ --gold:#f5c451;
+ --muted:#aabbd0;
+ --panel:#121e31;
+}
+
+body{
+ margin:0;
+ background:#080e1b;
+ color:#edf3ff;
+ font:15px/1.6 Arial,sans-serif;
+}
+
+header{
+ padding:18px 5%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:10px;
+ border-bottom:1px solid #314059;
+}
+
+.logo{
+ color:var(--gold);
+ font-size:27px;
+ font-weight:bold;
+}
+
+nav a{
+ color:white;
+ text-decoration:none;
+ margin:8px;
+}
+
+.hero{
+ padding:36px 20px;
+ text-align:center;
+ background:radial-gradient(ellipse at top,#304565,#080e1b);
+}
+
+h1{
+ color:var(--gold);
+ font-size:clamp(30px,5vw,48px);
+ margin:10px;
+}
+
+h2,h3{color:var(--gold);margin:0 0 10px}
+p{margin:8px 0}
+small,.muted{color:var(--muted)}
+
+main{
+ max-width:1300px;
+ margin:auto;
+ padding:18px;
+}
+
+.panel{
+ background:var(--panel);
+ border:1px solid #314059;
+ border-radius:16px;
+ padding:20px;
+ margin-bottom:18px;
+}
+
+button,input,select{font:inherit}
+
+button{
+ border:0;
+ border-radius:9px;
+ padding:10px 15px;
+ background:var(--gold);
+ color:#101827;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.4;cursor:default}
+
+.secondary{
+ background:#293b56;
+ color:white;
+}
+
+.active{
+ outline:2px solid var(--gold);
+ outline-offset:2px;
+}
+
+input,select{
+ background:#080e1b;
+ color:white;
+ border:1px solid #465875;
+ padding:12px;
+ border-radius:8px;
+}
+
+.venues{
+ display:grid;
+ grid-template-columns:repeat(5,1fr);
+ gap:10px;
+}
+
+.venue{
+ min-height:95px;
+ background:#24344f;
+ color:white;
+}
+
+.venue span{
+ display:block;
+ font-size:28px;
+}
+
+.flex{
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:10px;
+}
+
+.between{justify-content:space-between}
+
+.voice{text-align:center}
+
+.mic{
+ width:72px;
+ height:72px;
+ border-radius:50%;
+ font-size:30px;
+ margin:12px;
+}
+
+.listening{
+ background:#ef4444;
+ color:white;
+}
+
+.command{
+ display:flex;
+ gap:8px;
+ margin:15px auto;
+ max-width:900px;
+}
+
+.command input{
+ flex:1;
+ min-width:0;
+}
+
+.response{
+ background:#080e1b;
+ padding:15px;
+ border-radius:10px;
+ margin:14px 0;
+}
+
+.layout{
+ display:grid;
+ grid-template-columns:1fr 1.15fr;
+ gap:18px;
+}
+
+.screen{
+ text-align:center;
+ border-top:6px solid white;
+ border-radius:50%;
+ width:85%;
+ margin:24px auto 30px;
+ padding:15px;
+ color:var(--muted);
+ letter-spacing:3px;
+ box-shadow:0 -8px 25px #86baff44;
+}
+
+.seat-row{
+ display:grid;
+ grid-template-columns:22px repeat(8,minmax(0,1fr));
+ gap:5px;
+ margin:10px 0;
+ align-items:center;
+}
+
+.seat{
+ padding:0;
+ height:40px;
+ font-size:12px;
+ color:white;
+ border-radius:9px 9px 4px 4px;
+ border:2px solid transparent;
+}
+
+.standard{background:#475569}
+.plus{background:#2563eb}
+.premium{background:#0d9488}
+.recliner{background:#9333ea}
+
+.public{background:#2563eb}
+.delegate{background:#0d9488}
+.priority{background:#9333ea}
+
+.chosen{
+ background:var(--gold)!important;
+ color:#080e1b!important;
+ border-color:white;
+}
+
+.blocked{
+ border-bottom:4px solid #fb7185!important;
+}
+
+.unavailable{
+ opacity:.4;
+ text-decoration:line-through;
+}
+
+.room-grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+}
+
+.room{
+ background:#24344f;
+ color:white;
+ text-align:left;
+ padding:16px;
+}
+
+.legend{
+ display:flex;
+ flex-wrap:wrap;
+ gap:12px;
+ margin-top:18px;
+ font-size:12px;
+}
+
+.dot{
+ display:inline-block;
+ width:12px;
+ height:12px;
+ border-radius:3px;
+ margin-right:5px;
+}
+
+canvas{
+ width:100%;
+ height:auto;
+ background:#080e1b;
+ border-radius:12px;
+ display:block;
+}
+
+.facilities{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:8px;
+ margin-top:12px;
+}
+
+.facility{
+ background:#080e1b;
+ padding:12px;
+ border-radius:8px;
+ font-size:13px;
+}
+
+.yes{color:#4ade80}
+.no{color:#fda4af}
+
+.warning{
+ background:#451a24;
+ color:#fda4af;
+ padding:12px;
+ border-radius:9px;
+ margin-top:12px;
+}
+
+.stats{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:10px;
+ margin:15px 0;
+}
+
+.stat{
+ background:#080e1b;
+ padding:16px;
+ border-radius:10px;
+ text-align:center;
+}
+
+.stat strong{
+ font-size:27px;
+ color:var(--gold);
+ display:block;
+}
+
+.price{
+ color:var(--gold);
+ font-size:26px;
+ font-weight:bold;
+}
+
+#chair{
+ background:#080e1b;
+ border-radius:12px;
+ padding:10px;
+ margin-top:12px;
+}
+
+#chair svg{
+ width:100%;
+ max-height:190px;
+}
+
+input[type=range]{
+ width:100%;
+ accent-color:var(--gold);
+ padding:0;
+}
+
+table{
+ border-collapse:collapse;
+ width:100%;
+ margin-top:12px;
+ font-size:13px;
+}
+
+td,th{
+ text-align:left;
+ padding:10px;
+ border-bottom:1px solid #314059;
+}
+
+footer{
+ text-align:center;
+ color:var(--muted);
+ padding:25px;
+}
+
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr}
+ .venues{grid-template-columns:repeat(2,1fr)}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .panel{padding:14px}
+ .seat{font-size:10px;height:35px}
+ main{padding:10px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">◈ VenueTwin AI</div>
+ <nav>
+  <a href="#explore">Explore</a>
+  <a href="#voice">AI Assistant</a>
+  <a href="#booking">Booking</a>
+ </nav>
+</header>
+
+<section class="hero">
+ <small>MULTI-VENUE DIGITAL TWIN · PROTOTYPE</small>
+ <h1>Visualize. Organize. Experience.</h1>
+ <p>Experience your venue before you book.</p>
+ <small>Voice intelligence · Interactive 3D visualization · Smart allocation</small>
+</section>
+
+<main>
+
+<section class="panel" id="explore">
+ <div class="flex between">
+  <h2>Explore Your Venue</h2>
+  <div class="flex">
+   <button id="customerBtn" onclick="setMode(false)">Customer</button>
+   <button id="organizerBtn" class="secondary" onclick="setMode(true)">Organizer</button>
+  </div>
+ </div>
+
+ <div class="venues">
+  <button class="venue" id="v-cinema" onclick="switchVenue('cinema')">
+   <span>🎬</span>Cinema
+  </button>
+  <button class="venue" id="v-hotel" onclick="switchVenue('hotel')">
+   <span>🏨</span>Hotel
+  </button>
+  <button class="venue" id="v-auditorium" onclick="switchVenue('auditorium')">
+   <span>🎭</span>Auditorium
+  </button>
+  <button class="venue" id="v-summit" onclick="switchVenue('summit')">
+   <span>🎤</span>Tech Summit
+  </button>
+  <button class="venue" id="v-conference" onclick="switchVenue('conference')">
+   <span>🏛</span>Meeting Hall
+  </button>
+ </div>
+
+ <p class="muted" id="venueDescription"></p>
+</section>
+
+<section class="panel voice" id="voice">
+
+ <h2>🎙 VenueTwin Voice Assistant</h2>
+ <p>Speak your budget, group size and venue preferences.</p>
+
+ <button class="mic" id="mic" onclick="startVoice()">🎙</button>
+
+ <div id="status" class="muted">Tap to speak</div>
+
+ <div class="command">
+  <input id="command" placeholder="Find two recliner seats under 700 rupees">
+  <button onclick="processCommand($('command').value)">Ask AI</button>
+ </div>
+
+ <label>
+  <input type="checkbox" id="speak" checked>
+  Spoken responses
+ </label>
+
+ <div class="response" id="response" aria-live="polite">
+  Welcome to VenueTwin AI. Which venue would you like to explore?
+ </div>
+
+ <div class="flex" style="justify-content:center">
+  <button class="secondary" onclick="example('Find two recliner seats under 700 rupees with a clear view')">
+   Cinema seats
+  </button>
+  <button class="secondary" onclick="example('Find hotel room for two people under 4000 with balcony')">
+   Hotel room
+  </button>
+  <button class="secondary" onclick="example('Find three delegate seats in tech summit')">
+   Delegate seats
+  </button>
+  <button class="secondary" onclick="example('Show seat D1')">
+   Preview D1
+  </button>
+ </div>
+
+ <small>English voice recognition depends on browser support. Text input is always available.</small>
+</section>
+
+<section class="panel" id="organizerPanel" hidden>
+
+ <h2>📊 Organizer Intelligence Dashboard</h2>
+
+ <p>Assign seating categories, reserve spaces and monitor venue capacity.</p>
+
+ <div class="stats" id="stats"></div>
+
+ <div id="roleControls" class="flex">
+
+  <select id="role">
+   <option value="Public">General Public</option>
+   <option value="Delegate">Delegate</option>
+   <option value="Priority">Priority / VIP / Second Grade</option>
+  </select>
+
+  <button onclick="assignRole()">Assign Selected Seats</button>
+
+  <button class="secondary" onclick="autoAllocate()">
+   Auto Allocate Categories
+  </button>
+
+ </div>
+
+ <div class="flex" style="margin-top:12px">
+  <button onclick="reserveSelected()">Reserve Selected</button>
+  <button class="secondary" onclick="releaseSelected()">Release Selected</button>
+ </div>
+
+ <div id="allocation"></div>
+
+ <small>Organizer actions are local demonstrations, not authenticated venue management.</small>
+
+</section>
+
+<div class="layout">
+
+<section class="panel">
+ <h2 id="mapTitle">Interactive Venue Map</h2>
+ <p class="muted">Select an item to visualize its facilities and view.</p>
+
+ <div class="screen" id="stage">SCREEN</div>
+ <div id="map"></div>
+ <div class="legend" id="legend"></div>
+</section>
+
+<section class="panel">
+
+ <h2>◈ Venue Reality Preview</h2>
+
+ <canvas id="scene" width="680" height="390">
+  Your browser does not support canvas.
+ </canvas>
+
+ <small>Interactive 3D perspective from illustrative venue geometry.</small>
+
+ <p>Look left or right</p>
+
+ <input type="range" id="angle" min="-30" max="30" value="0"
+  oninput="drawScene()">
+
+ <div class="flex between">
+  <div>
+   <h3 id="itemName"></h3>
+   <p id="itemCategory"></p>
+  </div>
+  <div class="price" id="itemPrice"></div>
+ </div>
+
+ <div class="facilities" id="facilities"></div>
+
+ <div class="warning" id="warning" hidden></div>
+
+ <div id="chair">
+
+  <h3>Seat Comfort Preview</h3>
+
+  <svg viewBox="0 0 340 170">
+
+   <rect width="340" height="170" rx="8" fill="#101827"/>
+
+   <path d="M20 150 H320" stroke="#64748b" stroke-width="2"/>
+
+   <rect x="125" y="92" width="105" height="24" rx="10" fill="#c58b36"/>
+
+   <rect id="backrest" x="112" y="18" width="30" height="100"
+    rx="10" fill="#f5c451"/>
+
+   <rect id="footrest" x="222" y="98" width="70" height="16"
+    rx="7" fill="#d6a34f"/>
+
+   <path d="M140 116 V149 M215 116 V149"
+    stroke="#94a3b8" stroke-width="8"/>
+
+   <g id="tray">
+    <rect x="153" y="65" width="78" height="9" rx="3" fill="#64748b"/>
+    <rect x="197" y="43" width="17" height="22" rx="3" fill="#60a5fa"/>
+   </g>
+
+  </svg>
+
+  <label>Adjust recliner angle</label>
+  <input id="recline" type="range" min="0" max="40" value="0"
+   oninput="adjustChair()">
+
+  <label>Extend footrest</label>
+  <input id="foot" type="range" min="0" max="65" value="0"
+   oninput="adjustChair()">
+
+ </div>
+
+ <div class="flex" style="margin-top:12px">
+  <button class="secondary" onclick="pinItem()">Pin for Comparison</button>
+  <button class="secondary" onclick="clearComparison()">Clear Comparison</button>
+ </div>
+
+ <div id="comparison"></div>
+
+</section>
+
+</div>
+
+<section class="panel" id="booking">
+
+ <h2>🎟 Smart Booking Summary</h2>
+
+ <div class="flex between">
+
+  <div>
+   <p>Selected: <strong id="selected">None</strong></p>
+   <p>Quantity: <strong id="quantity">0</strong></p>
+   <div class="price" id="total">₹0</div>
+  </div>
+
+  <div class="flex">
+   <button class="secondary" onclick="resetSelection()">Reset</button>
+   <button id="bookBtn" onclick="confirmBooking()">Confirm Demo Booking</button>
+  </div>
+
+ </div>
+
+ <div id="confirmation" style="color:#4ade80"></div>
+
+</section>
+
+<section class="panel">
+
+ <h2>What Makes VenueTwin AI Unique?</h2>
+
+ <div class="facilities">
+  <div class="facility"><h3>Voice-to-Venue</h3>Conversational discovery and recommendations.</div>
+  <div class="facility"><h3>Reality Preview</h3>Interactive perspectives before booking.</div>
+  <div class="facility"><h3>Comfort Intelligence</h3>Explore physical seat facilities and adjustments.</div>
+  <div class="facility"><h3>Dual-Side Intelligence</h3>Customer booking and organizer allocation.</div>
+  <div class="facility"><h3>Obstruction Awareness</h3>Preview simulated pillars and glass railings.</div>
+  <div class="facility"><h3>Multi-Venue Platform</h3>Cinemas, hotels, auditoriums and events.</div>
+ </div>
+
+</section>
+
+</main>
+
+<footer>
+ VenueTwin AI 2.0 | Experience Before You Book<br>
+ All venue information and transactions are simulated.
+</footer>
+
+<script>
+
+const $=id=>document.getElementById(id);
+
+const configs={
+ cinema:{name:"Cinema",stage:"CINEMA SCREEN",desc:"Explore individual cinema seats, comfort facilities and screen views."},
+ hotel:{name:"Hotel",stage:"HOTEL ROOM INVENTORY",desc:"Preview room dimensions, furniture, balcony views and amenities."},
+ auditorium:{name:"Auditorium",stage:"AUDITORIUM STAGE",desc:"Compare stage visibility, accessibility and audience seating."},
+ summit:{name:"Tech Summit",stage:"SUMMIT MAIN STAGE",desc:"Explore conference seating, delegate sections and priority allocation."},
+ conference:{name:"Meeting Hall",stage:"MEETING PODIUM",desc:"Manage public meetings, conferences and categorized event seating."}
+};
+
+const cats=[
+ ["Standard",180,"standard"],
+ ["Standard Plus",220,"plus"],
+ ["Premium",300,"premium"],
+ ["Recliner",350,"recliner"]
+];
+
+const inventories={};
+
+for(const key of Object.keys(configs)){
+
+ if(key==="hotel"){
+
+  inventories[key]=Array.from({length:8},(_,i)=>({
+   id:"H"+(101+i),
+   name:"Room "+(101+i),
+   category:i<3?"Standard Room":i<6?"Deluxe Room":"Suite",
+   price:[1800,2000,2200,2800,3200,3500,4500,5000][i],
+   capacity:i<6?2:4,
+   balcony:i>=3,
+   accessible:i===0||i===3,
+   ac:true,
+   dimensions:i<3?"4 × 3.5 m":i<6?"5 × 4 m":"6 × 5 m",
+   view:i<3?"City view":"Garden view",
+   blocked:i===1,
+   status:"Available"
+  }));
+
+ }else{
+
+  inventories[key]=[];
+
+  for(let r=0;r<6;r++){
+
+   for(let c=0;c<8;c++){
+
+    let [category,price,css]=cats[Math.min(r,3)];
+
+    if(key!=="cinema" && r>=3){
+     category="Premium";
+     price=300;
+     css="premium";
+    }
+
+    const event=key==="summit"||key==="conference";
+
+    inventories[key].push({
+     id:String.fromCharCode(65+r)+(c+1),
+     r,c,category,price,css,
+     cup:r>=1,
+     tray:r>=2,
+     recline:key==="cinema"&&r>=3,
+     foot:key==="cinema"&&r>=3,
+     accessible:r===0&&(c===0||c===7),
+     balcony:r===5,
+     blocked:r>=2&&(c===0||c===7),
+     role:event?(r<2?"Priority":r<4?"Delegate":"Public"):"Public",
+     status:"Available"
+    });
+
+   }
+  }
+ }
+}
+
+let venue="cinema";
+let organizer=false;
+let selected=[];
+let current=inventories.cinema[19];
+let pinned=null;
+
+const defaultPrefs=()=>({
+ count:1,
+ budget:Infinity,
+ category:null,
+ clear:false,
+ accessible:false,
+ balcony:false,
+ cup:false,
+ tray:false,
+ foot:false,
+ role:null,
+ cheap:false
+});
+
+let prefs=defaultPrefs();
+
+const items=()=>inventories[venue];
+
+function isEvent(){
+ return venue==="summit"||venue==="conference";
+}
+
+function respond(message){
+
+ $("response").textContent=message;
+
+ if($("speak").checked && "speechSynthesis" in window){
+
+  speechSynthesis.cancel();
+
+  const speech=new SpeechSynthesisUtterance(message);
+
+  speech.lang="en-IN";
+  speech.rate=.95;
+
+  speechSynthesis.speak(speech);
+ }
+}
+
+function switchVenue(key){
+
+ if(!configs[key])return;
+
+ venue=key;
+ selected=[];
+ pinned=null;
+ prefs=defaultPrefs();
+
+ current=items()[venue==="hotel"?0:19];
+
+ $("confirmation").textContent="";
+ $("comparison").innerHTML="";
+
+ render();
+}
+
+function setMode(value){
+
+ organizer=value;
+ selected=[];
+
+ render();
+
+ respond(organizer?
+ "Organizer mode activated. Select spaces to manage their allocation.":
+ "Customer mode activated. Explore your venue before booking.");
+}
+
+function render(){
+
+ Object.keys(configs).forEach(k=>
+  $("v-"+k).classList.toggle("active",k===venue));
+
+ $("customerBtn").classList.toggle("active",!organizer);
+ $("organizerBtn").classList.toggle("active",organizer);
+
+ $("venueDescription").textContent=configs[venue].desc;
+ $("stage").textContent=configs[venue].stage;
+
+ $("mapTitle").textContent=venue==="hotel"?
+ "Available Hotel Rooms":
+ "Interactive "+configs[venue].name+" Map";
+
+ $("organizerPanel").hidden=!organizer;
+ $("roleControls").hidden=venue==="hotel";
+
+ renderMap();
+ showItem(current);
+ updateSummary();
+ renderOrganizer();
+}
+
+function selectItem(s){
+
+ current=s;
+
+ if(organizer||s.status==="Available"){
+
+  selected=selected.includes(s.id)?
+   selected.filter(id=>id!==s.id):
+   venue==="hotel"&&!organizer?[s.id]:[...selected,s.id];
+
+  $("confirmation").textContent="";
+
+ }else{
+  respond("This item is currently "+s.status.toLowerCase()+".");
+ }
+
+ renderMap();
+ showItem(s);
+ updateSummary();
+}
+
+function renderMap(){
+
+ $("map").replaceChildren();
+
+ if(venue==="hotel"){
+
+  const grid=document.createElement("div");
+
+  grid.className="room-grid";
+
+  items().forEach(s=>{
+
+   const b=document.createElement("button");
+
+   b.className="room"+
+    (selected.includes(s.id)?" chosen":"")+
+    (s.status!=="Available"?" unavailable":"");
+
+   b.innerHTML=`🏨 ${s.name}<br>${s.category}<br>
+    ₹${s.price}/night<br>
+    ${s.capacity} guests · ${s.status}`;
+
+   b.onclick=()=>selectItem(s);
+
+   grid.append(b);
+  });
+
+  $("map").append(grid);
+
+  $("legend").textContent="Gold: Selected · Faded: Reserved or booked";
+
+  return;
+ }
+
+ for(let r=0;r<6;r++){
+
+  const row=document.createElement("div");
+
+  row.className="seat-row";
+
+  row.innerHTML=`<span>${String.fromCharCode(65+r)}</span>`;
+
+  items().filter(s=>s.r===r).forEach(s=>{
+
+   const b=document.createElement("button");
+
+   b.textContent=s.id;
+
+   b.className="seat "+((organizer||isEvent())?
+    s.role.toLowerCase():s.css)+
+    (selected.includes(s.id)?" chosen":"")+
+    (s.blocked?" blocked":"")+
+    (s.status!=="Available"?" unavailable":"");
+
+   b.title=`${s.id} | ${s.category} | ${s.role} | ₹${s.price} | ${s.status}`;
+
+   b.setAttribute("aria-pressed",selected.includes(s.id));
+
+   b.onclick=()=>selectItem(s);
+
+   row.append(b);
+
+  });
+
+  $("map").append(row);
+ }
+
+ $("legend").innerHTML=(organizer||isEvent())?
+ `<span><i class="dot public"></i>Public</span>
+  <span><i class="dot delegate"></i>Delegate</span>
+  <span><i class="dot priority"></i>Priority</span>`:
+ `<span><i class="dot standard"></i>Standard ₹180</span>
+  <span><i class="dot plus"></i>Plus ₹220</span>
+  <span><i class="dot premium"></i>Premium ₹300</span>
+  <span><i class="dot recliner"></i>Recliner ₹350</span>`;
+
+ $("legend").innerHTML+=
+ `<span><i class="dot" style="background:#f5c451"></i>Selected</span>
+  <span><i class="dot" style="background:#fb7185"></i>Obstruction</span>
+  <span>Faded: Unavailable</span>`;
+}
+
+function facility(label,value){
+
+ let result=typeof value==="boolean"?
+  (value?"Available":"Not available"):value;
+
+ return `<div class="facility">${label}<br>
+ <strong class="${value===false?"no":"yes"}">${result}</strong></div>`;
+}
+
+function showItem(s){
+
+ current=s;
+
+ $("itemName").textContent=venue==="hotel"?s.name:"Seat "+s.id;
+
+ $("itemCategory").textContent=s.category+
+  (isEvent()?" · "+s.role:"")+" · "+s.status;
+
+ $("itemPrice").textContent="₹"+s.price+
+  (venue==="hotel"?"/night":"");
+
+ if(venue==="hotel"){
+
+  $("facilities").innerHTML=[
+   facility("Room dimensions",s.dimensions),
+   facility("Guest capacity",s.capacity),
+   facility("Balcony",s.balcony),
+   facility("Air conditioning",s.ac),
+   facility("Window view",s.view),
+   facility("Accessible room",s.accessible)
+  ].join("");
+
+ }else{
+
+  $("facilities").innerHTML=[
+   facility("Cup holder",s.cup),
+   facility("Food tray",s.tray),
+   facility("Adjustable recliner",s.recline),
+   facility("Extendable footrest",s.foot),
+   facility("Balcony section",s.balcony),
+   facility("Wheelchair space",s.accessible),
+   facility("Viewing quality",s.blocked?"Partially obstructed":"Clear"),
+   facility("Seat width",s.recline?"72 cm":"52 cm")
+  ].join("");
+ }
+
+ $("warning").hidden=!s.blocked;
+
+ $("warning").textContent=venue==="hotel"?
+ "Possible building obstruction in the simulated window view.":
+ "Possible pillar or glass railing obstruction in this simulated view.";
+
+ $("chair").hidden=venue==="hotel";
+
+ $("recline").disabled=!s.recline;
+ $("foot").disabled=!s.foot;
+
+ $("tray").style.display=s.tray||s.cup?"block":"none";
+
+ $("recline").value=0;
+ $("foot").value=0;
+ $("angle").value=0;
+
+ adjustChair();
+ drawScene();
+ renderComparison();
+}
+
+function adjustChair(){
+
+ $("backrest").setAttribute("transform",
+  `rotate(-${$("recline").value} 140 105)`);
+
+ $("footrest").setAttribute("transform",
+  `rotate(${65-Number($("foot").value)} 222 105)`);
+
+ $("footrest").style.display=current.foot?"block":"none";
+}
+
+
+// INTERACTIVE 3D GEOMETRY ENGINE
+
+function drawScene(){
+
+ const canvas=$("scene");
+ const ctx=canvas.getContext("2d");
+
+ const W=canvas.width,H=canvas.height;
+
+ ctx.fillStyle="#0b1424";
+ ctx.fillRect(0,0,W,H);
+
+ const hotel=venue==="hotel";
+
+ const camX=hotel?0:(current.c-3.5)*1.05;
+ const camZ=hotel?5.7:4+current.r*1.7;
+ const camY=hotel?1.65:1.25+current.r*.21;
+
+ const yaw=Number($("angle").value)*Math.PI/180;
+
+ const faces=[];
+
+ function project(p){
+
+  const x=p[0]-camX;
+  const y=p[1]-camY;
+  const z=camZ-p[2];
+
+  const xx=x*Math.cos(yaw)-z*Math.sin(yaw);
+  const zz=z*Math.cos(yaw)+x*Math.sin(yaw);
+
+  if(zz<.25)return null;
+
+  return [W/2+xx*300/zz,H*.47-y*300/zz,zz];
+ }
+
+ function polygon(points,color){
+
+  const p=points.map(project);
+
+  if(p.some(v=>!v))return;
+
+  faces.push({
+   p,color,
+   depth:p.reduce((a,v)=>a+v[2],0)/p.length
+  });
+ }
+
+ function box(x,y,z,w,h,d,color){
+
+  const v=[
+   [x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z],
+   [x,y,z+d],[x+w,y,z+d],
+   [x+w,y+h,z+d],[x,y+h,z+d]
+  ];
+
+  [
+   [[0,1,2,3],color],
+   [[4,5,6,7],color],
+   [[0,4,7,3],color],
+   [[1,5,6,2],color],
+   [[3,2,6,7],color]
+  ].forEach(([indices,col])=>
+   polygon(indices.map(i=>v[i]),col));
+ }
+
+ if(hotel){
+
+  const rw=current.category==="Suite"?3:
+   current.category==="Deluxe Room"?2.5:2;
+
+  box(-rw,0,-.3,rw*2,3,.15,"#d9d2bd");
+  box(-rw,0,0,.12,3,5,"#bdb6a5");
+  box(rw-.12,0,0,.12,3,5,"#bdb6a5");
+
+  polygon([
+   [-rw,0,0],[rw,0,0],[rw,0,5],[-rw,0,5]
+  ],"#89735c");
+
+  box(-1.2,.8,-.12,2.4,1.6,.05,
+   current.blocked?"#64748b":"#8acced");
+
+  if(current.balcony){
+
+   box(-1.2,.8,0,2.4,.12,.1,"#334155");
+   box(-1.2,.8,0,.08,.8,.1,"#334155");
+   box(1.1,.8,0,.08,.8,.1,"#334155");
+  }
+
+  box(-rw+.25,.18,2,1.7,.35,2.1,"#6b442e");
+  box(-rw+.25,.53,2,1.7,.23,2.1,"#f8f4e8");
+  box(-rw+.4,.76,2.15,1.4,.15,.5,"#e2e8f0");
+  box(rw-.85,.1,1.4,.7,1.9,.7,"#835c42");
+  box(rw-1.1,.1,3.3,.9,.6,.7,"#287d77");
+
+ }else{
+
+  box(-5,0,-.4,10,5,.15,"#18273b");
+  box(-4.8,0,0,.15,5,12,"#27364b");
+  box(4.65,0,0,.15,5,12,"#27364b");
+
+  polygon([
+   [-4.8,0,0],[4.8,0,0],
+   [4.8,0,camZ-.4],[-4.8,0,camZ-.4]
+  ],"#354052");
+
+  if(venue==="cinema"){
+
+   box(-3.8,1.1,0,7.6,3.3,.15,"#aecfe5");
+   box(-3.8,1.1,.17,7.6,.7,.03,"#527c8d");
+
+  }else{
+
+   box(-4,.05,0,8,.65,1.7,"#a47d4d");
+   box(-3,1,.05,6,3,.1,"#46708e");
+   box(-.45,.7,1.25,.9,1.1,.5,"#8a6240");
+
+  }
+
+  for(let r=0;r<current.r;r++){
+
+   for(let c=0;c<8;c++){
+
+    const x=(c-3.5)*1.05-.39;
+    const z=4+r*1.7;
+    const y=r*.21;
+
+    box(x,y,z,.78,.42,.65,"#702c42");
+    box(x,y+.35,z+.5,.78,.78,.17,"#923b53");
+   }
+  }
+
+  if(current.blocked){
+
+   const x=camX+(current.c===0?.35:-.65);
+
+   box(x,0,Math.max(1.8,camZ-2.2),
+    .65,5,.4,"#718096");
+
+  }
+
+  if(current.balcony){
+
+   polygon([
+    [-4.7,camY-.65,camZ-1.2],
+    [4.7,camY-.65,camZ-1.2],
+    [4.7,camY-.13,camZ-1.2],
+    [-4.7,camY-.13,camZ-1.2]
+   ],"rgba(150,210,235,.25)");
+
+   box(-4.7,camY-.13,camZ-1.2,
+    9.4,.08,.08,"#a1b5c4");
+  }
+ }
+
+ faces.sort((a,b)=>b.depth-a.depth);
+
+ faces.forEach(f=>{
+
+  ctx.beginPath();
+
+  f.p.forEach((p,i)=>i===0?
+   ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1]));
+
+  ctx.closePath();
+  ctx.fillStyle=f.color;
+  ctx.fill();
+
+  ctx.strokeStyle="rgba(0,0,0,.13)";
+  ctx.stroke();
+ });
+
+ ctx.fillStyle="rgba(0,0,0,.8)";
+ ctx.fillRect(12,12,245,38);
+
+ ctx.fillStyle="#f5c451";
+ ctx.font="bold 16px Arial";
+
+ ctx.fillText(
+  (hotel?"ROOM VIEW: ":"SEAT VIEW: ")+current.id,23,36
+ );
+
+ ctx.fillStyle="white";
+ ctx.font="12px Arial";
+
+ ctx.fillText("SIMULATED 3D VENUE",15,H-15);
+}
+
+
+// COMPARISON ENGINE
+
+function pinItem(){
+
+ pinned={...current};
+
+ renderComparison();
+
+ respond(current.id+
+  " pinned. Select another item to compare.");
+}
+
+function clearComparison(){
+
+ pinned=null;
+
+ $("comparison").innerHTML="";
+}
+
+function renderComparison(){
+
+ if(!pinned)return;
+
+ const rows=[
+  ["Category",pinned.category,current.category],
+  ["Price","₹"+pinned.price,"₹"+current.price],
+  ["View",pinned.blocked?"Obstructed":"Clear",current.blocked?"Obstructed":"Clear"],
+  ["Accessibility",pinned.accessible?"Yes":"No",current.accessible?"Yes":"No"]
+ ];
+
+ if(venue==="hotel"){
+
+  rows.push(["Capacity",pinned.capacity,current.capacity]);
+  rows.push(["Dimensions",pinned.dimensions,current.dimensions]);
+
+ }else{
+
+  rows.push(["Recliner",pinned.recline?"Yes":"No",current.recline?"Yes":"No"]);
+  rows.push(["Food tray",pinned.tray?"Yes":"No",current.tray?"Yes":"No"]);
+ }
+
+ $("comparison").innerHTML=`
+ <table>
+ <tr><th>Feature</th><th>${pinned.id}</th><th>${current.id}</th></tr>
+ ${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}
+ </table>`;
+}
+
+
+// ORGANIZER MANAGEMENT
+
+function renderOrganizer(){
+
+ const all=items();
+
+ const available=all.filter(s=>s.status==="Available").length;
+ const reserved=all.filter(s=>s.status==="Reserved").length;
+ const booked=all.filter(s=>s.status==="Booked").length;
+
+ $("stats").innerHTML=`
+ <div class="stat"><strong>${all.length}</strong>Total Capacity</div>
+ <div class="stat"><strong>${available}</strong>Available</div>
+ <div class="stat"><strong>${reserved}</strong>Reserved</div>
+ <div class="stat"><strong>${booked}</strong>Booked</div>`;
+
+ $("allocation").innerHTML=venue==="hotel"?"":`
+ <table>
+ <tr><th>Category</th><th>Allocated</th><th>Available</th></tr>
+ ${["Public","Delegate","Priority"].map(role=>`
+ <tr>
+  <td>${role}</td>
+  <td>${all.filter(s=>s.role===role).length}</td>
+  <td>${all.filter(s=>s.role===role&&s.status==="Available").length}</td>
+ </tr>`).join("")}
+ </table>`;
+}
+
+function assignRole(){
+
+ if(!organizer||venue==="hotel")return;
+
+ if(!selected.length){
+  respond("Select seats to allocate.");
+  return;
+ }
+
+ const role=$("role").value;
+
+ const group=items().filter(s=>
+  selected.includes(s.id)&&s.status==="Available");
+
+ group.forEach(s=>s.role=role);
+
+ render();
+
+ respond(`${group.length} available seats assigned to ${role}.`);
+}
+
+function autoAllocate(){
+
+ if(!organizer||venue==="hotel")return;
+
+ items().forEach(s=>{
+
+  if(s.status==="Available"){
+   s.role=s.r<2?"Priority":s.r<4?"Delegate":"Public";
+  }
+ });
+
+ render();
+
+ respond("Available seats automatically allocated into priority, delegate and public categories.");
+}
+
+function reserveSelected(){
+
+ if(!organizer)return;
+
+ const group=items().filter(s=>
+  selected.includes(s.id)&&s.status==="Available");
+
+ if(!group.length){
+  respond("Select available spaces to reserve.");
+  return;
+ }
+
+ group.forEach(s=>s.status="Reserved");
+
+ selected=[];
+
+ render();
+
+ respond(`${group.length} spaces reserved.`);
+}
+
+function releaseSelected(){
+
+ if(!organizer)return;
+
+ const group=items().filter(s=>
+  selected.includes(s.id)&&s.status==="Reserved");
+
+ group.forEach(s=>s.status="Available");
+
+ selected=[];
+
+ render();
+
+ respond(`${group.length} reserved spaces released.`);
+}
+
+
+// SMART RECOMMENDATION ENGINE
+
+function recommend(){
+
+ if(organizer)setMode(false);
+
+ let options=[];
+
+ const matches=s=>
+  s.status==="Available"&&
+  (!prefs.clear||!s.blocked)&&
+  (!prefs.accessible||s.accessible)&&
+  (!prefs.balcony||s.balcony)&&
+  (!prefs.category||s.category===prefs.category)&&
+  (!prefs.role||s.role===prefs.role)&&
+  (!prefs.cup||s.cup)&&
+  (!prefs.tray||s.tray)&&
+  (!prefs.foot||s.foot);
+
+ if(venue==="hotel"){
+
+  items().filter(s=>
+   matches(s)&&s.price<=prefs.budget&&
+   s.capacity>=prefs.count
+  ).forEach(s=>options.push({
+   group:[s],
+   cost:s.price,
+   score:s.blocked?20:0
+  }));
+
+ }else{
+
+  for(let r=0;r<6;r++){
+
+   for(let c=0;c<=8-prefs.count;c++){
+
+    const group=items().filter(s=>
+     s.r===r&&s.c>=c&&s.c<c+prefs.count);
+
+    const cost=group.reduce((a,s)=>a+s.price,0);
+
+    if(group.length!==prefs.count||
+     cost>prefs.budget||!group.every(matches))continue;
+
+    const score=
+     Math.abs(c+(prefs.count-1)/2-3.5)*10+
+     Math.abs(r-2)*2+
+     group.filter(s=>s.blocked).length*25;
+
+    options.push({group,cost,score});
+   }
+  }
+ }
+
+ options.sort((a,b)=>
+  venue==="hotel"||prefs.cheap?
+   a.cost-b.cost||a.score-b.score:
+   a.score-b.score||a.cost-b.cost
+ );
+
+ selected=[];
+ $("confirmation").textContent="";
+
+ if(!options.length){
+
+  render();
+
+  respond("No available option matches all your requirements. Try changing your budget, category or facilities.");
+
+  return;
+ }
+
+ const best=options[0];
+
+ selected=best.group.map(s=>s.id);
+ current=best.group[0];
+
+ render();
+
+ respond(
+  `I recommend ${selected.join(", ")}. `+
+  `${current.category}. Total price ${best.cost} rupees`+
+  (venue==="hotel"?" per night.":".")+
+  " Explore the visual preview before confirming."
+ );
+}
+
+
+// NATURAL LANGUAGE COMMANDS
+
+function example(t){
+
+ $("command").value=t;
+ processCommand(t);
+}
+
+function normalizeNumbers(text){
+
+ const numbers={
+  zero:0,one:1,two:2,three:3,four:4,five:5,
+  six:6,seven:7,eight:8,nine:9,ten:10,
+  eleven:11,twelve:12,thirteen:13,fourteen:14,
+  fifteen:15,sixteen:16,seventeen:17,eighteen:18,
+  nineteen:19,twenty:20,thirty:30,forty:40,
+  fifty:50,sixty:60,seventy:70,eighty:80,ninety:90
+ };
+
+ const words=Object.keys(numbers).join("|")+"|hundred|thousand";
+
+ return text.replace(/(\d),(?=\d)/g,"$1").replace(
+  new RegExp("\\b(?:"+words+")(?:(?:[ -]+|\\s+and\\s+)(?:"+words+"))*\\b","g"),
+  m=>{
+
+   let sum=0,v=0;
+
+   m.split(/[ -]+/).forEach(w=>{
+
+    if(w==="hundred")v=(v||1)*100;
+    else if(w==="thousand"){
+     sum+=(v||1)*1000;
+     v=0;
+    }else if(w!=="and")v+=numbers[w]||0;
+
+   });
+
+   return sum+v;
+  }
+ );
+}
+
+function processCommand(raw){
+
+ const t=normalizeNumbers(raw.toLowerCase()).trim();
+
+ if(!t)return;
+
+ if(/^(please )?confirm (my )?(demo )?booking[.!]?$/.test(t)){
+  confirmBooking();
+  return;
+ }
+
+ if(/^(reset|start over|clear selection)[.!]?$/.test(t)){
+  resetSelection();
+  return;
+ }
+
+ if(t.includes("organizer mode")){
+  setMode(true);
+  return;
+ }
+
+ if(t.includes("customer mode")){
+  setMode(false);
+  return;
+ }
+
+ let changed=false;
+
+ const destination=
+  /\bhotel\b/.test(t)?"hotel":
+  /\bauditorium\b/.test(t)?"auditorium":
+  /\b(summit|tech summit)\b/.test(t)?"summit":
+  /\b(meeting hall|conference hall|conference)\b/.test(t)?"conference":
+  /\b(cinema|theatre|theater)\b/.test(t)?"cinema":null;
+
+ if(destination&&destination!==venue){
+
+  switchVenue(destination);
+  changed=true;
+ }
+
+ const id=t.match(/\b([a-f])\s*([1-8])\b/)||
+  t.match(/\b(h)\s*(10[1-8])\b/);
+
+ if(id&&/\b(show|preview|view|seat|room)\b/.test(t)){
+
+  const item=items().find(s=>s.id===id[1].toUpperCase()+id[2]);
+
+  if(item){
+
+   showItem(item);
+
+   respond(
+    `Here is the simulated view from ${item.id}. `+
+    `Category ${item.category}. Price ${item.price} rupees. `+
+    (item.blocked?"Possible obstruction.":"Clear simulated view.")
+   );
+
+  }else respond("That item does not exist in this venue.");
+
+  return;
+ }
+
+ if(/\b(does|what|facilities|features)\b/.test(t)&&
+ !/\b(find|want|need|recommend)\b/.test(t)){
+
+  respond(venue==="hotel"?
+   `${current.name} has capacity for ${current.capacity} guests, ${current.view}, and ${current.balcony?"a balcony":"no balcony"}.`:
+   `Seat ${current.id} ${current.cup?"has":"does not have"} a cup holder, ${current.tray?"has":"does not have"} a food tray, and ${current.recline?"supports":"does not support"} reclining.`
+  );
+
+  return;
+ }
+
+ const count=t.match(
+  /(\d+)\s*(?:(?:adjacent|clear view|recliner|premium|standard|delegate|priority|public)\s+)*(?:seats?|tickets?|people|members|persons?|guests?)/
+ )||t.match(/(\d+)\s+recliners\b/);
+
+ if(count){
+
+  const n=Number(count[1]);
+
+  if(n<1||n>8){
+   respond("Please request between one and eight people.");
+   return;
+  }
+
+  prefs.count=n;
+  changed=true;
+ }
+
+ const budget=t.match(
+  /(?:under|below|within|budget(?: is| of)?|up to|maximum)\s*(?:₹|rs\.?|rupees)?\s*(\d+)/
+ )||t.match(/₹\s*(\d+)/)||
+ t.match(/(\d+)\s*(?:rupees|rs)\b/);
+
+ if(budget){
+  prefs.budget=Number(budget[1]);
+  changed=true;
+ }
+
+ if(/any price|no budget limit/.test(t)){
+  prefs.budget=Infinity;
+  changed=true;
+ }
+
+ if(/any category|any seat|cheapest/.test(t)){
+  prefs.category=null;
+  prefs.role=null;
+  prefs.cheap=t.includes("cheapest");
+  changed=true;
+
+ }else{
+
+  const rules=venue==="hotel"?
+   [[/suite/,"Suite"],[/deluxe/,"Deluxe Room"],[/standard/,"Standard Room"]]:
+   [[/standard plus/,"Standard Plus"],[/recliner|reclining/,"Recliner"],[/premium/,"Premium"],[/standard/,"Standard"]];
+
+  for(const [pattern,category] of rules){
+
+   if(pattern.test(t)){
+    prefs.category=category;
+    prefs.cheap=false;
+    changed=true;
+    break;
+   }
+  }
+ }
+
+ if(venue!=="hotel"){
+
+  for(const role of ["Public","Delegate","Priority"]){
+
+   if(t.includes(role.toLowerCase())){
+    prefs.role=role;
+    changed=true;
+   }
+  }
+
+  if(/\bvip\b|second grade/.test(t)){
+   prefs.role="Priority";
+   changed=true;
+  }
+ }
+
+ for(const [key,pattern,negative] of [
+
+  ["clear",/clear view|clear screen view|unobstructed|no obstruction|any view/,/any view/],
+  ["accessible",/accessible|wheelchair/,/no accessibility requirement/],
+  ["balcony",/balcony/,/no balcony|without balcony/],
+  ["cup",/cup holder/,/no cup holder|without cup holder/],
+  ["tray",/food tray|food holder/,/no food tray|without food tray/],
+  ["foot",/footrest/,/no footrest|without footrest/]
+
+ ]){
+
+  if(pattern.test(t)){
+   prefs[key]=!negative.test(t);
+   changed=true;
+  }
+ }
+
+ if(changed||/\b(find|recommend|suggest)\b/.test(t)){
+  recommend();
+ }else{
+  respond("Try asking for cinema seats, hotel rooms, delegate seating, budgets or individual seat previews.");
+ }
+}
+
+$("command").addEventListener("keydown",e=>{
+
+ if(e.key==="Enter")processCommand(e.target.value);
+});
+
+
+// VOICE RECOGNITION
+
+let recognition=null;
+let listening=false;
+
+function startVoice(){
+
+ const SR=window.SpeechRecognition||
+  window.webkitSpeechRecognition;
+
+ if(!SR){
+  respond("Voice recognition is unavailable. Please use text input.");
+  return;
+ }
+
+ if(listening){
+  recognition.stop();
+  return;
+ }
+
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+
+ recognition=new SR();
+
+ recognition.lang="en-IN";
+ recognition.continuous=false;
+ recognition.interimResults=false;
+
+ recognition.onstart=()=>{
+
+  listening=true;
+  $("mic").classList.add("listening");
+  $("status").textContent="Listening...";
+ };
+
+ recognition.onresult=e=>{
+
+  const result=e.results[0][0];
+
+  $("command").value=result.transcript;
+  $("status").textContent="Heard: "+result.transcript;
+
+  if(result.confidence>0&&result.confidence<.45){
+
+   respond("Please verify the transcript and press Ask AI.");
+   return;
+  }
+
+  processCommand(result.transcript);
+ };
+
+ recognition.onerror=e=>{
+
+  $("status").textContent="Microphone: "+e.error;
+
+  respond("Check microphone permissions or enter your request manually.");
+ };
+
+ recognition.onend=()=>{
+
+  listening=false;
+  $("mic").classList.remove("listening");
+
+  if($("status").textContent==="Listening..."){
+   $("status").textContent="Tap to speak again";
+  }
+ };
+
+ try{
+  recognition.start();
+ }catch(e){
+  respond("Microphone unavailable. Please type your request.");
+ }
+}
+
+
+// BOOKING ENGINE
+
+function chosenItems(){
+
+ return items().filter(s=>selected.includes(s.id));
+}
+
+function updateSummary(){
+
+ $("selected").textContent=selected.join(", ")||"None";
+
+ $("quantity").textContent=selected.length;
+
+ $("total").textContent="₹"+
+  chosenItems().reduce((a,s)=>a+s.price,0);
+
+ $("bookBtn").disabled=organizer||
+  !selected.length||
+  chosenItems().some(s=>s.status!=="Available");
+}
+
+function confirmBooking(){
+
+ if(organizer){
+  respond("Switch to customer mode to make a demo booking.");
+  return;
+ }
+
+ const group=chosenItems();
+
+ if(!group.length||group.some(s=>s.status!=="Available")){
+
+  respond("Please select available seats or a room first.");
+  return;
+ }
+
+ const ids=selected.join(", ");
+ const total=group.reduce((a,s)=>a+s.price,0);
+
+ group.forEach(s=>s.status="Booked");
+
+ const reference="VT-"+Date.now().toString(36).slice(-7).toUpperCase();
+
+ selected=[];
+
+ render();
+
+ $("confirmation").textContent=
+  `✓ Demo booking confirmed | ${reference} | ${ids} | ₹${total} | No payment made.`;
+
+ respond(
+  `Your simulated booking for ${ids} is confirmed. `+
+  `Total ${total} rupees. No payment was made.`
+ );
+}
+
+function resetSelection(){
+
+ selected=[];
+ prefs=defaultPrefs();
+
+ $("command").value="";
+ $("confirmation").textContent="";
+
+ render();
+
+ respond("Selection cleared. Existing demo reservations are retained.");
+}
+
+
+// INITIALIZE APPLICATION
+
+render();
+
+</script>
+
+</body>
+</html>

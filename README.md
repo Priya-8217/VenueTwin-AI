@@ -1,4 +1,8 @@
 # VenueTwin AI 2.0
+## Developed By
+**Team Name:** Aarana
+
+**Project:** VenueTwin AI
 
 ## Visualize. Organize. Experience.
 
